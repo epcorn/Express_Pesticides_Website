@@ -1,8 +1,8 @@
-
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import LazyBookServiceModal from "../components/LazyBookServiceModal";
 import Chatbot from "../components/Chatbot"; // was giving error
+import SmoothScroll from "@/components/SmoothScroll";
 import Script from "next/script";
 import ErrorLogger from "@/components/ErrorLogger";
 import FloatingDiyas from "@/components/festivalTheme/FloatingDiya";
@@ -19,7 +19,9 @@ export default function RootLayout({ children }) {
     <html lang="en" className="scrollbar-hidden" suppressHydrationWarning>
       <body
         className="bg-white text-black overflow-x-hidden"
-        suppressHydrationWarning>
+        suppressHydrationWarning
+      >
+        <SmoothScroll />
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="lazyOnload"

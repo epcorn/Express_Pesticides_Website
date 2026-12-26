@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { useEffect } from "react";
+import { lockLenis, unlockLenis } from "@/components/SmoothScroll";
 
 const BookServiceModal = dynamic(
   () => import("./BookServiceModal"),
@@ -20,6 +22,12 @@ const BookServiceModal = dynamic(
 export default function LazyBookServiceModal() {
   const [isOpen, setIsOpen] = useState(false);
 
+  // Inside your booking modal component:
+  useEffect(() => {
+    if (!isOpen) return;
+    lockLenis();
+    return () => unlockLenis();
+  }, [isOpen]);
   return (
     <>
       <button

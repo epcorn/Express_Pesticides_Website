@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, ChevronRight, Download } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { leftToRight, springReveal } from "@/data/helper";
 
 const LINKS = [
   ["HOME", "/"],
@@ -99,7 +101,12 @@ export default function Navbar() {
             className="lg:hidden p-2 rounded-lg border border-slate-300 text-slate-900"
             aria-label="Toggle menu"
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            <motion.div
+              animate={{ rotate: mobileOpen ? 90 : 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            </motion.div>
           </button>
 
           <div className="hidden lg:flex items-center gap-3 xl:gap-5 text-xs xl:text-sm font-semibold uppercase whitespace-nowrap">
@@ -205,87 +212,146 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Right: Tagline (xl+ only so it never crowds) + Logo */}
-        <div className="flex items-center shrink-0 h-full relative z-30">
-          <div className="relative h-24 w-36 sm:h-28 sm:w-40 md:h-30 md:w-50 -mb-5 sm:-mb-7 pointer-events-none select-none">
-            <Image
-              src="https://res.cloudinary.com/epcorn/image/upload/v1762003511/Express_Pesticides_Website/HOMEPAGE_IMAGES/Be_sure_we_are_there_background_removed_qce4xf.png"
-              alt="Be Sure Tagline"
-              fill
-              priority
-              className="object-contain object-right"
-            />
-          </div>
 
-          <Link href="/" className="relative h-12 w-28 sm:w-40 md:w-44 shrink-0">
-            <Image
-              src="https://res.cloudinary.com/epcorn/image/upload/v1762003702/Express_Pesticides_Website/HOMEPAGE_IMAGES/Express_pestcide_logo_transparent_ra6ld9.png"
-              alt="Express Pesticides Logo"
-              fill
-              priority
-              className="object-contain object-right"
-            />
-          </Link>
-        </div>
+   {/* Right: Tagline + Logo */}
+<div className="flex items-center shrink-0 h-full relative z-30">
+  <motion.div
+    variants={springReveal}
+    initial="hidden"
+    animate="visible"
+    className="relative h-24 w-36 sm:h-28 sm:w-40 md:h-30 md:w-50 -mb-5 sm:-mb-7 pointer-events-none select-none"
+  >
+    <Image
+      src="https://res.cloudinary.com/epcorn/image/upload/v1762003511/Express_Pesticides_Website/HOMEPAGE_IMAGES/Be_sure_we_are_there_background_removed_qce4xf.png"
+      alt="Be Sure Tagline"
+      fill
+      priority
+      className="object-contain object-right"
+    />
+  </motion.div>
+
+  <motion.div
+    variants={leftToRight}
+    initial="hidden"
+    animate="visible"
+    className="shrink-0"
+  >
+    <Link
+      href="/"
+      className="block relative h-12 w-28 sm:w-40 md:w-44"
+    >
+      <Image
+        src="https://res.cloudinary.com/epcorn/image/upload/v1762003702/Express_Pesticides_Website/HOMEPAGE_IMAGES/Express_pestcide_logo_transparent_ra6ld9.png"
+        alt="Express Pesticides Logo"
+        fill
+        priority
+        className="object-contain object-right"
+      />
+    </Link>
+  </motion.div>
+</div>
 
 
       </div>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 shadow-xl max-h-[calc(100vh-4rem)] overflow-y-auto">
-          {LINKS.map(([label, href]) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMobileOpen(false)}
-              className="block px-5 py-3.5 text-sm font-semibold uppercase text-slate-900 border-b border-slate-100"
-            >
-              {label}
-            </Link>
-          ))}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden bg-white border-b border-slate-200 shadow-xl max-h-[calc(100vh-4rem)] overflow-y-auto overflow-x-hidden"
+          >
+            {LINKS.map(([label, href], index) => (
+              <motion.div
+                key={href}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={{ duration: 0.2, delay: index * 0.03 }}
+              >
+                <Link
+                  href={href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`block px-5 py-3.5 text-sm font-semibold uppercase border-b border-slate-100 transition-colors ${path === href
+                    ? "text-blue-700 bg-blue-50/50"
+                    : "text-slate-900 hover:bg-slate-50"
+                    }`}
+                >
+                  {label}
+                </Link>
+              </motion.div>
+            ))}
 
-          <div className="px-5 py-3.5">
-            <button
-              type="button"
-              onClick={() => setMobileDownloadOpen((v) => !v)}
-              className="w-full flex items-center justify-between text-sm font-semibold uppercase text-slate-900"
+            <motion.div
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.2, delay: LINKS.length * 0.03 }}
+              className="px-5 py-3.5"
             >
-              <span className="flex items-center gap-2">
-                <Download className="w-4 h-4 text-blue-600" />
-                Download
-              </span>
-              <ChevronDown className={`w-4 h-4 transition ${mobileDownloadOpen ? "rotate-180" : ""}`} />
-            </button>
+              <button
+                type="button"
+                onClick={() => setMobileDownloadOpen((v) => !v)}
+                className="w-full flex items-center justify-between text-sm font-semibold uppercase text-slate-900"
+              >
+                <span className="flex items-center gap-2">
+                  <Download className="w-4 h-4 text-blue-600" />
+                  Download
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${mobileDownloadOpen ? "rotate-180" : ""
+                    }`}
+                />
+              </button>
 
-            {mobileDownloadOpen && (
-              <div className="mt-3 space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                {DOWNLOAD_GROUPS.map((g) => (
-                  <div key={g.name}>
-                    <div className="text-[11px] font-bold uppercase text-slate-500 mb-1">
-                      {g.name}
+              <AnimatePresence>
+                {mobileDownloadOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.24, ease: "easeInOut" }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-3 space-y-2 bg-slate-100 p-3 rounded-xl border border-slate-200">
+                      {DOWNLOAD_GROUPS.map((g) => (
+                        <details
+                          key={g.name}
+                          className="group border-b border-slate-200/70 last:border-none pb-1 last:pb-0"
+                        >
+                          <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer w-full flex items-center justify-between py-1.5 text-[12px] font-bold uppercase text-slate-600 hover:text-slate-900">
+                            <span>{g.name}</span>
+                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-open:rotate-180" />
+                          </summary>
+
+                          <div className="p-2 pt-1 space-y-1 bg-white rounded-lg mt-1">
+                            {g.links.map(([name, url]) => (
+                              <a
+                                key={name}
+                                href={url}
+                                download={`${name}.pdf`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setMobileOpen(false)}
+                                className="flex items-center justify-between py-1.5 px-1 text-sm text-slate-700 hover:text-blue-700"
+                              >
+                                <span>{name}</span>
+                                <Download className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              </a>
+                            ))}
+                          </div>
+                        </details>
+                      ))}
                     </div>
-                    {g.links.map(([name, url]) => (
-                      <a
-                        key={name}
-                        href={url}
-                        download={`${name}.pdf`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setMobileOpen(false)}
-                        className="flex items-center justify-between py-1.5 text-sm text-slate-700 hover:text-blue-700"
-                      >
-                        <span>{name}</span>
-                        <Download className="w-3.5 h-3.5 text-slate-400" />
-                      </a>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }

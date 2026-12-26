@@ -44,7 +44,7 @@ export default function FestiveHangingOrnaments({ theme = "christmas" }) {
           typeof currentAsset === "string" ? currentAsset : currentAsset.src;
 
         return (
-          <div key={index} className="flex flex-col items-center">
+          <div key={index} className="flex flex-col items-center z-[9999]">
             {/* Hanging string/wire */}
             <div
               className={`w-[1px] ${activeTheme.stringColor}`}

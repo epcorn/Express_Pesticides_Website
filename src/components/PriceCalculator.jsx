@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { servicesData } from "../app/services/lib/ServiceData";
+import { motion } from "framer-motion";
+import { springRevealVariant, hVariant, contVariant } from "@/data/helper";
 
 export default function PriceCalculator() {
   const [formData, setFormData] = useState({
@@ -19,6 +21,17 @@ export default function PriceCalculator() {
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+    }));
+  };
+
+  const handleCategoryChange = (e) => {
+    const { value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      category: value,
+      subcategory: "",
+      bhkType: "",
+      area: "",
     }));
   };
 
@@ -54,39 +67,39 @@ export default function PriceCalculator() {
   }, [formData]);
 
   const categories = Object.keys(servicesData);
-  formData.category &&
-    typeof servicesData[formData.category] === "object" &&
-    !servicesData[formData.category].perSqFt
-    ? Object.keys(servicesData[formData.category]).filter(
-      (key) =>
-        typeof servicesData[formData.category][key] === "object" &&
-        !servicesData[formData.category][key].perSqFt
-    )
-    : [];
 
   const bhkOptions =
     formData.category &&
     (formData.subcategory
       ? Object.keys(servicesData[formData.category][formData.subcategory] || {})
       : Object.keys(servicesData[formData.category] || {}).filter(
-        (key) => key.includes("BHK") || key.includes("RK")
-      ));
+          (key) => key.includes("BHK") || key.includes("RK")
+        ));
 
   return (
     <section className="py-10 sm:py-16 lg:py-20 bg-gray-50 px-4 sm:px-6 mt-0 text-black">
       {/* Heading */}
       <div className="max-w-3xl mx-auto text-center mb-10">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-black mb-3 sm:mb-4 border-2 border-solid border-[#00bfff] shadow-[0_0_15px_#00bfff] p-2">
+        <motion.h2
+          {...springRevealVariant}
+          className="text-2xl sm:text-3xl md:text-4xl font-bold text-black mb-3 sm:mb-4 border-2 border-solid border-[#00bfff] shadow-[0_0_15px_#00bfff] p-2"
+        >
           Instant Quote
-        </h2>
+        </motion.h2>
 
-        <p className="text-gray-600 text-base sm:text-lg leading-relaxed">
+        <motion.p
+          {...hVariant}
+          className="text-gray-600 text-base sm:text-lg leading-relaxed"
+        >
           Get your instant price estimate.
-        </p>
+        </motion.p>
       </div>
 
       {/* Calculator Card */}
-      <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-2xl p-5 sm:p-6 md:p-8 space-y-6">
+      <motion.div
+        {...contVariant}
+        className="max-w-4xl mx-auto bg-white shadow-lg rounded-2xl p-5 sm:p-6 md:p-8 space-y-6"
+      >
         {/* Input Fields Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
           {/* Category */}
@@ -97,15 +110,7 @@ export default function PriceCalculator() {
             <select
               name="category"
               value={formData.category}
-              onChange={(e) => {
-                handleChange(e);
-                setFormData((p) => ({
-                  ...p,
-                  subcategory: "",
-                  bhkType: "",
-                  area: "",
-                }));
-              }}
+              onChange={handleCategoryChange}
               className="w-full px-3 py-2 border rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base"
             >
               <option value="">-- Select --</option>
@@ -117,9 +122,6 @@ export default function PriceCalculator() {
             </select>
           </div>
 
-          {/* Subcategory */}
-
-
           {/* Area or BHK */}
           {formData.category === "Civil Work" ? (
             <div>
@@ -128,6 +130,7 @@ export default function PriceCalculator() {
               </label>
               <input
                 type="number"
+                min="0"
                 name="area"
                 value={formData.area}
                 onChange={handleChange}
@@ -186,7 +189,7 @@ export default function PriceCalculator() {
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
     </section>
   );
 }

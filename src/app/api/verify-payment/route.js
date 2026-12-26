@@ -4,12 +4,11 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import Razorpay from "razorpay";
-import htmlPdf from "html-pdf-node";
+import PDFDocument from "pdfkit";
 
 import dbConnect from "@/lib/dbConn";
 import ServiceBooking from "@/model/serviceBookingModal";
 import Coupon from "@/model/couponModal";
-import { expressInvoiceHtml } from "@/data/bookservicemodelData";
 import { calculateServiceCost } from "@/lib/pricing";
 
 const transporter = nodemailer.createTransport({
@@ -63,6 +62,53 @@ function buildInvoiceHtml(formData, p) {
       <h3>Total Paid: ₹${p.amountPaid.toFixed(2)}</h3>
       <p>Thank you for choosing Express Pesticides.</p>
     </div>`;
+}
+
+function createInvoicePdf(invoiceData, amounts) {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: "A4", margin: 50 });
+    const chunks = [];
+
+    doc.on("data", (chunk) => chunks.push(chunk));
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+
+    const f = invoiceData;
+    const address = [
+      f.serviceAddress1,
+      f.serviceAddress2,
+      f.serviceAddress3,
+      f.serviceLocation,
+      f.serviceCity,
+      f.servicePincode,
+    ].filter(Boolean).join(", ");
+
+    doc.fontSize(18).text("Express Pesticides", { align: "center" });
+    doc.moveDown(0.5);
+    doc.fontSize(14).text("TAX INVOICE", { align: "center" });
+    doc.moveDown();
+    doc.fontSize(10)
+      .text(`Order ID: ${f.orderId || "-"}`)
+      .text(`Payment ID: ${f.paymentId || "-"}`)
+      .text(`Customer: ${f.name || "-"}`)
+      .text(`Email: ${f.email || "-"}`)
+      .text(`Phone: ${f.contactNumber || f.phone || "-"}`);
+    doc.moveDown();
+    doc.text(`Service: ${f.category || "-"}`)
+      .text(`Service type: ${f.serviceType || "-"}`)
+      .text(`Property type: ${f.bhkType || "-"}`)
+      .text(`Service address: ${address || "-"}`);
+    doc.moveDown();
+    doc.text(`Service cost: Rs. ${amounts.serviceAmount.toFixed(2)}`);
+    if (amounts.discountAmount > 0) {
+      doc.text(`Discount (${amounts.couponCode || ""}): -Rs. ${amounts.discountAmount.toFixed(2)}`);
+    }
+    doc.text(`GST (18%): Rs. ${amounts.gstAmt.toFixed(2)}`);
+    doc.moveDown(0.5);
+    doc.fontSize(12).text(`Total paid: Rs. ${amounts.amountPaid.toFixed(2)}`);
+
+    doc.end();
+  });
 }
 
 export async function POST(req) {
@@ -286,10 +332,13 @@ export async function POST(req) {
       try {
         const attachments = [];
         try {
-          const pdfBuffer = await htmlPdf.generatePdf(
-            { content: expressInvoiceHtml({ formData: invoiceData }) },
-            { format: "A4", printBackground: true },
-          );
+          const pdfBuffer = await createInvoicePdf(invoiceData, {
+            serviceAmount,
+            discountAmount,
+            couponCode,
+            gstAmt,
+            amountPaid,
+          });
           attachments.push({
             filename: `Invoice_${razorpay_order_id}.pdf`,
             content: pdfBuffer,

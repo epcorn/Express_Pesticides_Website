@@ -3,7 +3,7 @@
 import { toast } from "@/lib/toast";
 import { useRef } from "react";
 
-export default function Button({ children, msg = {}, onClick, type = "button", throttleMs = 2000 }) {
+export default function Button({ children, msg = {}, onClick, type = "button", throttleMs = 2000, classes }) {
   const lastClickTime = useRef(0);
 
   const handleAction = (e) => {
@@ -27,7 +27,7 @@ export default function Button({ children, msg = {}, onClick, type = "button", t
     <button
       type={type}
       onClick={handleAction}
-      className="mt-6 bg-blue-600 active:scale-90 text-white py-3 px-8 rounded hover:bg-blue-700 transition"
+      className={`mt-6 bg-blue-600 shadow-lg shadow-gray-400 active:shadow-none active:scale-95 text-white py-3 px-8 rounded hover:bg-blue-700 transition ${classes}`}
     >
       {children}
     </button>
