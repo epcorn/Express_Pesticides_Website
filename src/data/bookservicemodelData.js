@@ -201,19 +201,34 @@ export function expressInvoiceHtml({ formData }) {
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; padding: 20px 30px; color: #333; line-height: 1.4; font-size: 12px; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px 30px;
+    color: #333;
+    line-height: 1.4;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex: 0 0 auto; }
   .top p { margin: 0 0 4px 0; }
   .logo { height: 80px; object-fit: contain; }
-  h2 { text-align: center; color: #1E3A8A; margin: 8px 0; font-size: 16px; }
+  h2 { text-align: center; color: #1E3A8A; margin: 8px 0; font-size: 16px; flex: 0 0 auto; }
   table { width: 100%; border-collapse: collapse; }
   td, th { border: 1px solid #000; padding: 8px 10px; vertical-align: top; text-align: left; }
   .half { width: 50%; }
   .right { text-align: right; }
-  .items td { height: 110px; }
-  .sig { margin-top: 8px; border: 2px solid #000; padding: 8px 10px; text-align: right; font-weight: bold; }
+  .meta { flex: 0 0 auto; }
+  .items-wrap { flex: 1 1 auto; display: flex; flex-direction: column; margin-top: 8px; min-height: 0; }
+  .items { height: 100%; }
+  .items tr.item-row { height: 100%; }
+  .items tr.summary-row,
+  .items tr.summary-row td { height: 1%; white-space: nowrap; }
+  .sig { margin-top: 8px; border: 2px solid #000; padding: 8px 10px; text-align: right; font-weight: bold; flex: 0 0 auto; }
   .sig .row { display: flex; justify-content: space-between; margin-top: 70px; font-size: 11px; }
-  .terms { margin-top: 8px; font-size: 10px; color: #6B7280; }
+  .terms { margin-top: 8px; font-size: 10px; color: #6B7280; flex: 0 0 auto; }
 </style>
 </head>
 <body>
@@ -228,7 +243,7 @@ export function expressInvoiceHtml({ formData }) {
 
   <h2>TAX INVOICE &mdash; ${esc(f.category)} (${isAnnual ? "Annual Contract" : "Single Service"})</h2>
 
-  <table>
+  <table class="meta">
     <tr>
       <td class="half">
         <strong>Name:</strong> ${esc(f.name)}<br/>
@@ -256,27 +271,29 @@ export function expressInvoiceHtml({ formData }) {
     </tr>
   </table>
 
-  <table style="margin-top:8px" class="items">
-    <tr>
-      <th style="width:75%">Particulars</th>
-      <th class="right">Amount (₹)</th>
-    </tr>
-    <tr>
-      <td>
-        ${esc(f.category)}${f.subcategory ? ` &ndash; ${esc(f.subcategory)}` : ""}
-        ${f.bhkType ? `(${esc(f.bhkType)})` : ""}<br/>
-        ${isAnnual ? "Annual Contract Service (includes 3 free visits)" : "Single Contract Service"}
-      </td>
-      <td class="right">${money(f.serviceAmount)}</td>
-    </tr>
-    ${
-      hasDiscount
-        ? `<tr><td>Discount${f.couponCode ? ` (${esc(f.couponCode)})` : ""}</td><td class="right">- ${money(f.discountAmount)}</td></tr>`
-        : ""
-    }
-    <tr style="height:auto"><td style="height:auto">GST 18%</td><td class="right" style="height:auto">${money(f.gstAmt)}</td></tr>
-    <tr style="height:auto"><td style="height:auto"><b>Total Paid</b></td><td class="right" style="height:auto"><b>₹ ${money(f.amountPaid)}/-</b></td></tr>
-  </table>
+  <div class="items-wrap">
+    <table class="items">
+      <tr class="summary-row">
+        <th style="width:75%">Particulars</th>
+        <th class="right">Amount (₹)</th>
+      </tr>
+      <tr class="item-row">
+        <td>
+          ${esc(f.category)}${f.subcategory ? ` &ndash; ${esc(f.subcategory)}` : ""}
+          ${f.bhkType ? `(${esc(f.bhkType)})` : ""}<br/>
+          ${isAnnual ? "Annual Contract Service (includes 3 free visits)" : "Single Contract Service"}
+        </td>
+        <td class="right">${money(f.serviceAmount)}</td>
+      </tr>
+      ${
+        hasDiscount
+          ? `<tr class="summary-row"><td>Discount${f.couponCode ? ` (${esc(f.couponCode)})` : ""}</td><td class="right">- ${money(f.discountAmount)}</td></tr>`
+          : ""
+      }
+      <tr class="summary-row"><td>GST 18%</td><td class="right">${money(f.gstAmt)}</td></tr>
+      <tr class="summary-row"><td><b>Total Paid</b></td><td class="right"><b>₹ ${money(f.amountPaid)}/-</b></td></tr>
+    </table>
+  </div>
 
   <div class="sig">
     <div>For Express Pesticides PVT. LTD.</div>

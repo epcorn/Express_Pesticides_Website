@@ -271,7 +271,7 @@ export default function BookServiceModal({ isOpen, onClose }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          formData,
+          formData: { ...formData, sameAsShipping },
           couponCode: activeCoupon?.couponCode,
           userIdentifier: formData.email.trim().toLowerCase(),
         }),
@@ -301,7 +301,10 @@ export default function BookServiceModal({ isOpen, onClose }) {
             const verifyRes = await fetch("/api/verify-payment", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ...response, formData }),
+              body: JSON.stringify({
+                ...response,
+                formData: { ...formData, sameAsShipping },
+              }),
             });
             const result = await verifyRes.json().catch(() => ({}));
             if (verifyRes.ok) {
@@ -343,10 +346,10 @@ export default function BookServiceModal({ isOpen, onClose }) {
   const bhkOptions =
     categoryData && !categoryData.perSqFt
       ? Object.keys(
-          formData.subcategory
-            ? categoryData[formData.subcategory] || {}
-            : categoryData,
-        ).filter((key) => key.includes("BHK") || key.includes("RK"))
+        formData.subcategory
+          ? categoryData[formData.subcategory] || {}
+          : categoryData,
+      ).filter((key) => key.includes("BHK") || key.includes("RK"))
       : [];
   const minDate = new Date(Date.now() + 86400000).toISOString().split("T")[0];
 
@@ -354,7 +357,10 @@ export default function BookServiceModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl bg-white shadow-2xl">
+      <div
+        data-lenis-prevent
+        className=" max-h-[90vh] w-full max-w-2xl touch-pan-y overflow-y-auto overscroll-contain rounded-xl bg-white shadow-2xl"
+        style={{ WebkitOverflowScrolling: "touch" }}>
         <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white p-4">
           <h2 className="text-xl font-bold">Book Your Service</h2>
           <button
@@ -366,7 +372,7 @@ export default function BookServiceModal({ isOpen, onClose }) {
         </div>
         <div className="p-6">
           {!isPincodeValid ? (
-            <div className="space-y-3">
+            <div className="space-y-3 ">
               <Input
                 label="Enter Pincode"
                 type="number"
@@ -666,10 +672,7 @@ function AddressFields({ prefix, title, formData, handleChange }) {
           />
         </div>
       )}
-      <div
-        className={
-          isService ? "grid grid-cols-3 gap-2" : "grid grid-cols-3 gap-2"
-        }>
+      <div className="grid grid-cols-3 gap-2">
         <Input
           type="number"
           name={isService ? "servicePincode" : "billingPincode"}

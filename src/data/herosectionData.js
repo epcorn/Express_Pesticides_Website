@@ -2,10 +2,16 @@ import chrstms_xs from "@/assets/images/festiveTheme/chrstms_sm.jpeg";
 import chrstms from "@/assets/images/festiveTheme/chrstms.jpeg";
 
 export const images = [
+  // {
+  //   id: "christmas-2026",
+  //   sm: chrstms_xs,
+  //   lg: chrstms,
+  //   alt: "Season's greetings from Express Pesticides",
+  // },
   {
-    id: "christmas-2026",
-    sm: chrstms_xs,
-    lg: chrstms,
+    id: "christmasNew year - 2027",
+    sm: "https://res.cloudinary.com/epcorn/image/upload/v1798779655/Express_Pesticides_Website/HOMEPAGE_IMAGES/4d5084df-4baf-48c2-bed2-13938ae355c3_tbncjx.jpg",
+    lg: "https://res.cloudinary.com/epcorn/image/upload/v1798779655/Express_Pesticides_Website/HOMEPAGE_IMAGES/4d5084df-4baf-48c2-bed2-13938ae355c3_tbncjx.jpg",
     alt: "Season's greetings from Express Pesticides",
   },
   {
